@@ -9,15 +9,29 @@ export default function TextSorter() {
   const [text, setText] = useState<string>('');
   const [output, setOutput] = useState<string>('');
 
-  const sort = (order: SortOrder): void => {
-    const lines = text.split('\n').filter(line => line.trim() !== '');
+const sort = (order: SortOrder): void => {
+  // Split on both \n and \r\n, trim, remove empty lines
+  let items = text
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line !== '');
 
-    if (order === 'asc') {
-      setOutput(lines.sort().join('\n'));
-    } else {
-      setOutput(lines.sort().reverse().join('\n'));
-    }
-  };
+  // If only one line was entered, try splitting by comma or whitespace
+  if (items.length === 1) {
+    items = items[0]
+      .split(/[,\s]+/)
+      .map(item => item.trim())
+      .filter(item => item !== '');
+  }
+
+  const sorted = [...items].sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })
+  );
+
+  if (order === 'desc') sorted.reverse();
+
+  setOutput(sorted.join('\n'));
+};
 
   const copyToClipboard = async (): Promise<void> => {
     try {
